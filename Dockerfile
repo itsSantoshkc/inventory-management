@@ -4,8 +4,9 @@ WORKDIR /app
 
 # Cache dependencies first (better layer caching)
 COPY pom.xml .
+COPY settings.xml /root/.m2/settings.xml
 RUN for i in 1 2 3 4 5; do \
-      mvn dependency:go-offline --batch-mode --no-transfer-progress -q && break; \
+      mvn dependency:go-offline --batch-mode --no-transfer-progress -q -s /root/.m2/settings.xml && break; \
       if [ "$i" -eq 5 ]; then \
         echo "Maven dependency resolution failed after 5 attempts"; \
         exit 1; \
@@ -17,7 +18,7 @@ RUN for i in 1 2 3 4 5; do \
 # Copy source and build the jar
 COPY src ./src
 RUN for i in 1 2 3 4 5; do \
-      mvn package -DskipTests --batch-mode --no-transfer-progress -q && break; \
+      mvn package -DskipTests --batch-mode --no-transfer-progress -q -s /root/.m2/settings.xml && break; \
       if [ "$i" -eq 5 ]; then \
         echo "Maven package failed after 5 attempts"; \
         exit 1; \
