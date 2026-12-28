@@ -4,33 +4,27 @@ WORKDIR /app
 
 # Cache dependencies first (better layer caching)
 COPY pom.xml .
-RUN set -eo pipefail; \
-  retry() { \
-    local n=0; \
-    until [ "$n" -ge 5 ]; do \
-      "$@" && return 0; \
-      n=$((n+1)); \
-      echo "Maven command failed (attempt $n/5), retrying in 15s..."; \
+RUN for i in 1 2 3 4 5; do \
+      mvn dependency:go-offline --batch-mode --no-transfer-progress -q && break; \
+      if [ "$i" -eq 5 ]; then \
+        echo "Maven dependency resolution failed after 5 attempts"; \
+        exit 1; \
+      fi; \
+      echo "Maven dependency resolution failed (attempt $i/5), retrying in 15s..."; \
       sleep 15; \
-    done; \
-    return 1; \
-  }; \
-  retry mvn dependency:go-offline --batch-mode --no-transfer-progress -q
+    done
 
 # Copy source and build the jar
 COPY src ./src
-RUN set -eo pipefail; \
-  retry() { \
-    local n=0; \
-    until [ "$n" -ge 5 ]; do \
-      "$@" && return 0; \
-      n=$((n+1)); \
-      echo "Maven command failed (attempt $n/5), retrying in 15s..."; \
+RUN for i in 1 2 3 4 5; do \
+      mvn package -DskipTests --batch-mode --no-transfer-progress -q && break; \
+      if [ "$i" -eq 5 ]; then \
+        echo "Maven package failed after 5 attempts"; \
+        exit 1; \
+      fi; \
+      echo "Maven package failed (attempt $i/5), retrying in 15s..."; \
       sleep 15; \
-    done; \
-    return 1; \
-  }; \
-  retry mvn package -DskipTests --batch-mode --no-transfer-progress -q
+    done
 
 # Stage 2: Run the application with a slim JRE
 FROM eclipse-temurin:17-jre
