@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Inventory Manager</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a href="/dashboard" class="sidebar-brand">Inventory<span style="color:var(--color-accent)">Manager</span></a>
+        <nav aria-label="Main navigation">
+            <a href="/dashboard" class="active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="/inventories">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="16" y1="2" x2="16" y2="22"/></svg>
+                <span>Inventories</span>
+            </a>
+        </nav>
+        <div class="sidebar-user">
+            <div class="sidebar-user-info">
+                <span sec:authentication="principal.username">User</span>
+                <a href="/logout" class="sidebar-signout" title="Sign out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="container">
+            <header class="dashboard-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="dashboard-subtitle">Overview of your inventory performance and stock levels</p>
+                </div>
+                <a href="/inventories/new" class="btn btn-primary">Add New Inventory</a>
+            </header>
+
+            <!-- Bento Grid - KPI Cards -->
+            <div class="bento-grid">
+                <div class="bento-card">
+                    <div class="bento-card-label">Total Items</div>
+                    <div class="bento-card-value" th:text="${totalItems}">0</div>
+                    <div class="bento-card-desc">Inventory records</div>
+                </div>
+                <div class="bento-card">
+                    <div class="bento-card-label">Total Value</div>
+                    <div class="bento-card-value">$<span th:text="${#numbers.formatDecimal(totalValue, 0, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    <div class="bento-card-desc">Combined stock value</div>
+                </div>
+                <div class="bento-card">
+                    <div class="bento-card-label">Categories</div>
+                    <div class="bento-card-value" th:text="${categoryCount}">0</div>
+                    <div class="bento-card-desc">Unique item types</div>
+                </div>
+                <div class="bento-card bento-card-warn">
+                    <div class="bento-card-label">Low Stock</div>
+                    <div class="bento-card-value" th:text="${lowStockCount}">0</div>
+                    <div class="bento-card-desc">Items needing attention</div>
+                </div>
+                <div class="bento-card bento-card-large">
+                    <div class="bento-card-label">Total Sales</div>
+                    <div class="bento-card-value">$<span th:text="${#numbers.formatDecimal(totalSales, 0, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    <div class="bento-card-desc">All-time revenue</div>
+                </div>
+                <div class="bento-card bento-card-large">
+                    <div class="bento-card-label">Sales This Month</div>
+                    <div class="bento-card-value">$<span th:text="${#numbers.formatDecimal(salesPerMonth, 0, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    <div class="bento-card-desc">Current month revenue</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-title">Recent Activity</h2>
+                    <a href="/inventories" class="btn btn-outline btn-sm">View All</a>
+                </div>
+                <div class="table-wrap">
+                    <table aria-label="Recent inventory items">
+                        <thead>
+                        <tr>
+                            <th style="width:8%;">ID</th>
+                            <th style="width:27%;">Item Name</th>
+                            <th style="width:17%;">Category</th>
+                            <th style="width:13%;">Quantity</th>
+                            <th style="width:16%;">Total Value</th>
+                            <th style="width:19%;">Added</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="inv : ${recentInventories}" th:if="${invStat.index < 5}">
+                            <td th:text="${inv.id}">1</td>
+                            <td th:text="${inv.name}">Item Name</td>
+                            <td>
+                                <span class="badge" th:text="${inv.category}">Category</span>
+                            </td>
+                            <td th:text="${inv.quantity}">0</td>
+                            <td th:text="${' $' + #numbers.formatDecimal(inv.totalPrice, 0, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td th:text="${#temporals.format(inv.createdAt, 'yy/MM/dd')}">-</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentInventories)}">
+                            <td colspan="6" class="empty-table-cell">No recent inventory items</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <h2 class="section-title">Quick Actions</h2>
+                <div class="actions-grid">
+                    <a href="/inventories/new" class="action-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Add New Inventory</span>
+                    </a>
+                    <a href="/inventories" class="action-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="16" y1="2" x2="16" y2="22"/></svg>
+                        <span>View All Inventories</span>
+                    </a>
+                    <a href="/inventories/pdf" class="action-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><polyline points="17 21 12 18 7 21"/><polyline points="7 3 12 8 17 3"/></svg>
+                        <span>Download Inventory PDF</span>
+                    </a>
+                    <a href="/dashboard" class="action-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Refresh Dashboard</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
