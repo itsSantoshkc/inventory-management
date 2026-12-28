@@ -20,8 +20,8 @@ public class PdfService {
         this.inventoryRepository = inventoryRepository;
     }
 
-    public byte[] generateInventoryPdf() {
-        List<Inventory> inventories = inventoryRepository.findAll();
+    public byte[] generateInventoryPdf(Long userId) {
+        List<Inventory> inventories = inventoryRepository.findAll(userId);
         PDDocument document = new PDDocument();
         try {
             PDPage page = new PDPage();

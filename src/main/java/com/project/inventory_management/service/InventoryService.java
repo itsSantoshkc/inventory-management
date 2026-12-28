@@ -17,54 +17,54 @@ public class InventoryService {
         this.inventoryRepository = inventoryRepository;
     }
 
-    public List<Inventory> findAll() {
-        return inventoryRepository.findAll();
+    public List<Inventory> findAll(Long userId) {
+        return inventoryRepository.findAll(userId);
     }
 
-    public Inventory findById(Long id) {
-        return inventoryRepository.findById(id)
+    public Inventory findById(Long id, Long userId) {
+        return inventoryRepository.findById(id, userId)
                 .orElseThrow(() -> new IllegalArgumentException("Inventory not found: " + id));
     }
 
     @Transactional
-    public Inventory save(Inventory inventory) {
-        return inventoryRepository.save(inventory);
+    public Inventory save(Inventory inventory, Long userId) {
+        return inventoryRepository.save(inventory, userId);
     }
 
     @Transactional
-    public void delete(Long id) {
-        inventoryRepository.delete(id);
+    public void delete(Long id, Long userId) {
+        inventoryRepository.delete(id, userId);
     }
 
-    public long count() {
-        return inventoryRepository.count();
+    public long count(Long userId) {
+        return inventoryRepository.count(userId);
     }
 
-    public BigDecimal totalSales() {
-        return inventoryRepository.totalSales();
+    public BigDecimal totalSales(Long userId) {
+        return inventoryRepository.totalSales(userId);
     }
 
-    public BigDecimal totalValue() {
-        return inventoryRepository.totalSales();
+    public BigDecimal totalValue(Long userId) {
+        return inventoryRepository.totalSales(userId);
     }
 
-    public long itemTypes() {
-        return inventoryRepository.itemTypes();
+    public long itemTypes(Long userId) {
+        return inventoryRepository.itemTypes(userId);
     }
 
-    public long categoryCount() {
-        return inventoryRepository.itemTypes();
+    public long categoryCount(Long userId) {
+        return inventoryRepository.categoryCount(userId);
     }
 
-    public long lowStockCount() {
-        return inventoryRepository.countLowStock();
+    public long lowStockCount(Long userId) {
+        return inventoryRepository.lowStockCount(userId);
     }
 
-    public List<String> categories() {
-        return inventoryRepository.getCategories();
+    public List<String> categories(Long userId) {
+        return inventoryRepository.categories(userId);
     }
 
-    public BigDecimal salesPerMonth() {
-        return inventoryRepository.salesPerMonth();
+    public BigDecimal salesPerMonth(Long userId) {
+        return inventoryRepository.salesPerMonth(userId);
     }
 }

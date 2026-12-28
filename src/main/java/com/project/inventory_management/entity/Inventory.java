@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 public class Inventory {
 
     private Long id;
+    private Long userId;
     private String name;
     private String category;
     private Integer quantity;
