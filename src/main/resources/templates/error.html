@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Inventory Manager</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Error</h1>
+            <div class="flash flash-error" role="alert">
+                <p th:text="${status} != null ? 'Status: ' + ${status} : 'An error occurred'"></p>
+                <p th:text="${error} != null ? 'Error: ' + ${error} : ''"></p>
+                <p th:text="${message} != null ? 'Message: ' + ${message} : ''"></p>
+                <p th:text="${path} != null ? 'Path: ' + ${path} : ''"></p>
+            </div>
+            <a href="/login" class="btn btn-primary btn-full">Back to Login</a>
+        </div>
+    </div>
+</body>
+</html>
