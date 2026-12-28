@@ -4,11 +4,33 @@ WORKDIR /app
 
 # Cache dependencies first (better layer caching)
 COPY pom.xml .
-RUN mvn dependency:go-offline -q
+RUN set -eo pipefail; \
+  retry() { \
+    local n=0; \
+    until [ "$n" -ge 5 ]; do \
+      "$@" && return 0; \
+      n=$((n+1)); \
+      echo "Maven command failed (attempt $n/5), retrying in 15s..."; \
+      sleep 15; \
+    done; \
+    return 1; \
+  }; \
+  retry mvn dependency:go-offline --batch-mode --no-transfer-progress -q
 
 # Copy source and build the jar
 COPY src ./src
-RUN mvn package -DskipTests -q
+RUN set -eo pipefail; \
+  retry() { \
+    local n=0; \
+    until [ "$n" -ge 5 ]; do \
+      "$@" && return 0; \
+      n=$((n+1)); \
+      echo "Maven command failed (attempt $n/5), retrying in 15s..."; \
+      sleep 15; \
+    done; \
+    return 1; \
+  }; \
+  retry mvn package -DskipTests --batch-mode --no-transfer-progress -q
 
 # Stage 2: Run the application with a slim JRE
 FROM eclipse-temurin:17-jre
