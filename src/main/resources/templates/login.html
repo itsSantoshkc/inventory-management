@@ -13,6 +13,7 @@
             <div th:if="${error}" class="flash flash-error" role="alert">Invalid username or password.</div>
             <div th:if="${logout}" class="flash flash-success" role="alert">You have been signed out.</div>
             <form th:action="@{/login/authenticate}" method="post" novalidate>
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 <div class="field">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter your username">
