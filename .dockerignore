@@ -1,0 +1,16 @@
+target/
+.mvn/
+.agents/
+design-system/
+.git/
+.gitattributes
+.gitignore
+HELP.md
+skills-lock.json
+mvnw
+mvnw.cmd
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
