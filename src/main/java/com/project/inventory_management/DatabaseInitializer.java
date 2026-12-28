@@ -40,6 +40,12 @@ public class DatabaseInitializer implements CommandLineRunner {
                 CONSTRAINT SPRING_SESSION_PK PRIMARY KEY (PRIMARY_ID)
             )
             """);
+        // Add EXPIRY_TIME column if the table already exists without it
+        try {
+            jdbc.execute("ALTER TABLE SPRING_SESSION ADD COLUMN EXPIRY_TIME BIGINT NOT NULL DEFAULT 0");
+        } catch (Exception e) {
+            // Column already exists — safe to ignore
+        }
         jdbc.execute("CREATE UNIQUE INDEX IF NOT EXISTS SPRING_SESSION_IX1 ON SPRING_SESSION (SESSION_ID)");
         jdbc.execute("CREATE INDEX IF NOT EXISTS SPRING_SESSION_IX2 ON SPRING_SESSION (LAST_ACCESS_TIME)");
         jdbc.execute("CREATE INDEX IF NOT EXISTS SPRING_SESSION_IX3 ON SPRING_SESSION (EXPIRY_TIME)");
